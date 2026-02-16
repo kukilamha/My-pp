@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#6366f1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>My Secret Diary</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,sans-serif;background:linear-gradient(135deg,#0f0f1a,#1a1a2e);min-height:100vh;color:#fff}
+.container{padding:20px;padding-bottom:100px}
+.logo{width:100px;height:100px;background:linear-gradient(135deg,#6366f1,#ec4899);border-radius:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 30px;font-size:50px;box-shadow:0 20px 40px rgba(99,102,241,.3)}
+.title{font-size:28px;font-weight:700;text-align:center;margin-bottom:10px}
+.subtitle{color:#a1a1aa;text-align:center;margin-bottom:40px;font-size:14px}
+.pin-dots{display:flex;justify-content:center;gap:15px;margin-bottom:30px}
+.pin-dot{width:60px;height:60px;background:#1a1a2e;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;border:2px solid transparent;transition:all .2s}
+.pin-dot.active{border-color:#6366f1;box-shadow:0 0 20px rgba(99,102,241,.3)}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;max-width:300px;margin:0 auto}
+.num-btn{width:80px;height:80px;background:#1a1a2e;border:none;border-radius:20px;font-size:24px;font-weight:600;color:#fff;cursor:pointer}
+.num-btn:active{transform:scale(.95);background:#252542}
+.num-btn.delete{font-size:16px;color:#ec4899}
+.num-btn.empty{visibility:hidden}
+.forgot-btn{display:block;margin:30px auto 0;background:transparent;border:none;color:#a1a1aa;font-size:14px;cursor:pointer}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.header-title{font-size:24px;font-weight:700}
+.header-date{color:#a1a1aa;font-size:14px}
+.settings-btn{width:50px;height:50px;background:#1a1a2e;border:none;border-radius:15px;font-size:24px;cursor:pointer}
+.quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-bottom:30px}
+.action-btn{padding:25px;border:none;border-radius:20px;text-align:left;cursor:pointer}
+.action-btn.primary{background:linear-gradient(135deg,#6366f1,#ec4899)}
+.action-btn.secondary{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+.action-icon{font-size:30px;margin-bottom:10px}
+.action-title{color:#fff;font-weight:600;font-size:16px}
+.action-desc{color:rgba(255,255,255,.7);font-size:12px;margin-top:5px}
+.stats-card{background:#1a1a2e;border-radius:20px;padding:20px;margin-bottom:25px}
+.stats-title{color:#a1a1aa;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:15px}
+.stats-row{display:flex;justify-content:space-around}
+.stat-item{text-align:center}
+.stat-value{font-size:32px;font-weight:700}
+.stat-value.primary{color:#6366f1}
+.stat-value.secondary{color:#ec4899}
+.stat-value.accent{color:#14b8a6}
+.stat-label{color:#a1a1aa;font-size:12px}
+.section-title{font-size:18px;font-weight:600;margin-bottom:15px}
+.entry-card{background:#1a1a2e;border-radius:16px;padding:20px;margin-bottom:15px;cursor:pointer}
+.entry-header{display:flex;justify-content:space-between;margin-bottom:10px}
+.entry-date{color:#a1a1aa;font-size:12px}
+.entry-symbols{color:#14b8a6;font-size:12px}
+.entry-text{color:#fff;font-size:14px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty-state{background:#1a1a2e;border-radius:20px;padding:40px;text-align:center}
+.empty-icon{font-size:50px;margin-bottom:15px}
+.empty-text{color:#a1a1aa}
+.empty-btn{margin-top:20px;padding:12px 30px;background:#6366f1;border:none;border-radius:12px;color:#fff;font-weight:600;cursor:pointer}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#1a1a2e;padding:15px 30px;display:flex;justify-content:space-around;border-top:1px solid #252542;z-index:100}
+.nav-btn{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.nav-icon{font-size:24px}
+.nav-label{color:#a1a1aa;font-size:11px}
+.nav-btn.active .nav-label{color:#6366f1}
+.back-btn{width:45px;height:45px;background:#1a1a2e;border:none;border-radius:12px;font-size:20px;cursor:pointer}
+.page-title{font-size:22px;font-weight:600;flex:1}
+.date-card{background:#1a1a2e;border-radius:12px;padding:15px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.date-icon{font-size:24px}
+.date-text{font-weight:500}
+.date-time{color:#a1a1aa;font-size:12px}
+.diary-input{width:100%;min-height:250px;background:#1a1a2e;border:none;border-radius:20px;padding:20px;color:#fff;font-size:16px;line-height:1.8;resize:none;outline:none;margin-bottom:20px}
+.diary-input::placeholder{color:#6b7280}
+.toggle-card{background:#1a1a2e;border-radius:15px;padding:15px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.toggle-label{font-weight:500}
+.toggle-info{color:#a1a1aa;font-size:12px}
+.toggle-switch{width:60px;height:35px;background:#252542;border:none;border-radius:20px;cursor:pointer;position:relative}
+.toggle-switch.on{background:#6366f1}
+.toggle-knob{width:25px;height:25px;background:#fff;border-radius:50%;position:absolute;top:5px;left:5px;transition:transform .3s}
+.toggle-switch.on .toggle-knob{transform:translateX(25px)}
+.save-btn{width:100%;padding:18px;background:linear-gradient(135deg,#6366f1,#ec4899);border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.save-btn:disabled{opacity:.5;cursor:not-allowed}
+.type-selector{display:flex;gap:10px;margin-bottom:20px}
+.type-btn{flex:1;padding:15px;background:#1a1a2e;border:none;border-radius:12px;color:#fff;font-weight:500;cursor:pointer}
+.type-btn.active.word{background:#6366f1}
+.type-btn.active.sentence{background:#ec4899}
+.canvas-area{background:#1a1a2e;border-radius:15px;margin-bottom:20px;overflow:hidden}
+.canvas-btns{display:flex;gap:10px;padding:10px}
+.canvas-btn{flex:1;padding:12px;background:#252542;border:none;border-radius:10px;color:#fff;cursor:pointer;font-size:14px}
+.canvas-btn.active{background:#6366f1}
+.canvas-btn.success{background:#22c55e}
+#drawCanvas{width:100%;height:250px;background:#fff;touch-action:none;display:block}
+.meaning-input{width:100%;padding:15px;background:#1a1a2e;border:none;border-radius:12px;color:#fff;font-size:16px;margin-bottom:20px;outline:none}
+.meaning-input::placeholder{color:#6b7280}
+.symbol-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.symbol-card{background:#1a1a2e;border-radius:16px;padding:15px;text-align:center;position:relative}
+.symbol-img{width:60px;height:60px;object-fit:contain;margin-bottom:10px;background:#fff;border-radius:8px}
+.symbol-meaning{color:#fff;font-size:14px;font-weight:500;padding:8px;background:#252542;border-radius:8px;word-break:break-word}
+.symbol-type{font-size:10px;text-transform:uppercase;margin-top:4px}
+.symbol-type.word{color:#6366f1}
+.symbol-type.sentence{color:#ec4899}
+.delete-symbol{position:absolute;top:8px;right:8px;width:24px;height:24px;background:rgba(239,68,68,.3);border:none;border-radius:50%;color:#ef4444;font-size:12px;cursor:pointer}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.modal-content{background:#1a1a2e;border-radius:24px;padding:25px;max-width:400px;width:100%;max-height:80vh;overflow:auto}
+.modal-header{display:flex;justify-content:space-between;margin-bottom:15px}
+.modal-date{color:#a1a1aa;font-size:13px}
+.modal-close{background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer}
+.modal-label{color:#a1a1aa;font-size:12px;margin-bottom:10px}
+.modal-text{color:#fff;line-height:1.7;margin-bottom:20px}
+.delete-entry-btn{width:100%;padding:12px;background:rgba(239,68,68,.2);border:none;border-radius:12px;color:#ef4444;font-weight:600;cursor:pointer}
+.preview-container{background:#1a1a2e;border-radius:15px;padding:20px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;min-height:60px;align-items:center}
+.preview-symbol{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:4px}
+.preview-word{color:#a1a1aa;font-size:14px}
+.add-symbol-btn{padding:12px 20px;background:linear-gradient(135deg,#6366f1,#ec4899);border:none;border-radius:12px;color:#fff;font-weight:600;cursor:pointer}
+.file-input{display:none}
+.hidden{display:none!important}
+select{width:100%;padding:15px;background:#1a1a2e;border:none;border-radius:12px;color:#fff;font-size:14px;margin-bottom:15px}
+/* Toast notification */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:500;z-index:2000;opacity:0;transition:opacity .3s;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.toast.show{opacity:1}
+.toast.error{background:#ef4444}
+/* Processing indicator */
+.processing{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);padding:30px;border-radius:20px;text-align:center;z-index:2000}
+.processing-spinner{width:40px;height:40px;border:4px solid #252542;border-top-color:#6366f1;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<!-- Processing indicator -->
+<div id="processing" class="processing hidden">
+<div class="processing-spinner"></div>
+<div>Processing image...</div>
+</div>
+
+<!-- Lock Screen -->
+<div id="lockScreen" class="container">
+<div class="logo">🔒</div>
+<h1 class="title">My Secret Diary</h1>
+<p class="subtitle">Your private world, protected</p>
+<div class="pin-dots" id="pinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+<div class="numpad" id="numpad"></div>
+<button class="forgot-btn" id="forgotBtn">Forgot PIN?</button>
+</div>
+
+<!-- Setup Screen -->
+<div id="setupScreen" class="container hidden">
+<div class="logo" style="width:80px;height:80px;border-radius:24px">✨</div>
+<h1 class="title" style="font-size:24px">Welcome to My Secret Diary</h1>
+<p class="subtitle" id="setupSubtitle">Create a 4-digit PIN to protect your diary</p>
+<div class="pin-dots" id="setupPinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+<div class="numpad" id="setupNumpad"></div>
+<div id="securityQuestion" class="hidden">
+<select id="questionSelect"><option>What is your pet name?</option><option>What city were you born in?</option><option>What is your favorite movie?</option><option>What is your mother's maiden name?</option></select>
+<input type="text" id="answerInput" placeholder="Your answer" class="meaning-input">
+<button id="createDiaryBtn" class="save-btn">Create My Diary →</button>
+</div>
+</div>
+
+<!-- Home Screen -->
+<div id="homeScreen" class="container hidden">
+<div class="header"><div><h1 class="header-title">My Secret Diary</h1><p class="header-date" id="currentDate"></p></div><button class="settings-btn" onclick="showScreen('settingsScreen')">⚙️</button></div>
+<div class="quick-actions"><button class="action-btn primary" onclick="showScreen('diaryScreen')"><div class="action-icon">📝</div><div class="action-title">Write Entry</div><div class="action-desc">Express your day</div></button><button class="action-btn secondary" onclick="showScreen('createScreen')"><div class="action-icon">✨</div><div class="action-title">Create Symbol</div><div class="action-desc">Add new letters</div></button></div>
+<div class="stats-card"><h3 class="stats-title">Your Progress</h3><div class="stats-row"><div class="stat-item"><div class="stat-value primary" id="entryCount">0</div><div class="stat-label">Entries</div></div><div class="stat-item"><div class="stat-value secondary" id="symbolCount">0</div><div class="stat-label">Symbols</div></div><div class="stat-item"><div class="stat-value accent" id="shortcutCount">0</div><div class="stat-label">Shortcuts</div></div></div></div>
+<h3 class="section-title">Recent Entries</h3>
+<div id="entriesContainer"></div>
+</div>
+
+<!-- Diary Screen -->
+<div id="diaryScreen" class="container hidden">
+<div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">←</button><h2 class="page-title">Write Entry</h2></div>
+<div class="date-card"><span class="date-icon">📅</span><div><div class="date-text" id="diaryDate"></div><div class="date-time" id="diaryTime"></div></div></div>
+<textarea class="diary-input" id="diaryInput" placeholder="Write your thoughts here... What happened today? How do you feel?"></textarea>
+<div class="toggle-card"><div><div class="toggle-label">View in Symbols</div><div class="toggle-info" id="symbolsFound">0 symbols found</div></div><button class="toggle-switch" id="viewToggle" onclick="toggleView()"><div class="toggle-knob"></div></button></div>
+<div id="previewContainer" class="preview-container hidden"></div>
+<button class="save-btn" onclick="saveEntry()">Save Entry 🔒</button>
+</div>
+
+<!-- Create Symbol Screen -->
+<div id="createScreen" class="container hidden">
+<div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">←</button><h2 class="page-title">Create Symbol</h2></div>
+<div class="type-selector"><button class="type-btn active word" id="wordBtn" onclick="setSymbolType('word')">📝 Word</button><button class="type-btn sentence" id="sentenceBtn" onclick="setSymbolType('sentence')">💬 Sentence</button></div>
+<div class="canvas-area"><canvas id="drawCanvas"></canvas><div class="canvas-btns"><button class="canvas-btn active" id="drawBtn" onclick="setMode('draw')">✏️ Draw</button><button class="canvas-btn success" id="cameraBtn" onclick="setMode('camera')">📷 Photo</button><button class="canvas-btn" onclick="clearCanvas()">🗑️ Clear</button></div></div>
+<input type="file" id="fileInput" class="file-input" accept="image/*" capture="environment">
+<div style="font-size:12px;color:#a1a1aa;margin-bottom:15px;text-align:center">💡 Draw on canvas or take photo of your handwritten symbol</div>
+<input type="text" class="meaning-input" id="meaningInput" placeholder="Meaning: e.g., Hello, Love, Happy">
+<button class="save-btn" onclick="saveSymbol()">Save Symbol ✨</button>
+</div>
+
+<!-- Symbols Screen -->
+<div id="symbolsScreen" class="container hidden">
+<div class="header"><h2 class="page-title">My Symbols</h2><button class="add-symbol-btn" onclick="showScreen('createScreen')">+ New</button></div>
+<div class="stats-card"><div class="stats-row"><div class="stat-item"><div class="stat-value primary" id="wordCount">0</div><div class="stat-label">Words</div></div><div class="stat-item"><div class="stat-value secondary" id="sentenceCount">0</div><div class="stat-label">Sentences</div></div></div></div>
+<div class="symbol-grid" id="symbolsGrid"></div>
+</div>
+
+<!-- Settings Screen -->
+<div id="settingsScreen" class="container hidden">
+<div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">←</button><h2 class="page-title">Settings</h2></div>
+<h3 class="section-title" style="color:#a1a1aa;font-size:12px;text-transform:uppercase;margin-top:30px">🔒 Security</h3>
+<button class="action-btn primary" style="width:100%;text-align:left;margin-bottom:10px" onclick="changePin()">Change PIN</button>
+<h3 class="section-title" style="color:#a1a1aa;font-size:12px;text-transform:uppercase;margin-top:30px">💾 Data</h3>
+<div class="stats-card"><div class="stats-row"><div class="stat-item"><div class="stat-value primary" id="settingsEntries">0</div><div class="stat-label">Entries</div></div><div class="stat-item"><div class="stat-value secondary" id="settingsSymbols">0</div><div class="stat-label">Symbols</div></div></div></div>
+<button class="action-btn" style="width:100%;background:rgba(239,68,68,.2);text-align:left;color:#ef4444" onclick="deleteAllData()">Delete All Data</button>
+<button class="save-btn" style="margin-top:30px" onclick="lockDiary()">🔒 Lock Diary</button>
+</div>
+
+<!-- Entry Modal -->
+<div id="entryModal" class="modal-overlay hidden"><div class="modal-content"><div class="modal-header"><span class="modal-date" id="modalDate"></span><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-label">Original Text:</div><p class="modal-text" id="modalText"></p><div id="modalSymbols"></div><button class="delete-entry-btn" id="deleteEntryBtn">Delete Entry</button></div></div>
+
+<!-- Bottom Navigation -->
+<div id="bottomNav" class="bottom-nav hidden"><button class="nav-btn active" onclick="showScreen('homeScreen')"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button><button class="nav-btn" onclick="showScreen('diaryScreen')"><span class="nav-icon">📖</span><span class="nav-label">Diary</span></button><button class="nav-btn" onclick="showScreen('symbolsScreen')"><span class="nav-icon">✨</span><span class="nav-label">Symbols</span></button><button class="nav-btn" onclick="showScreen('settingsScreen')"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button></div>
+
+<script>
+// State
+let settings=null,symbols=[],entries=[],enteredPin='',setupPin='',confirmPin='',setupStep=1,symbolType='word',isDrawing=false,ctx=null,lastX=0,lastY=0,convertedView=false,currentMode='draw';
+
+// Toast notification
+function showToast(message, isError=false){
+let toast=document.getElementById('toast');
+toast.textContent=message;
+toast.className='toast show'+(isError?' error':'');
+setTimeout(()=>toast.classList.remove('show'),2000);
+}
+
+// Processing indicator
+function showProcessing(show){
+document.getElementById('processing').classList.toggle('hidden',!show);
+}
+
+// Initialize
+function init(){loadFromStorage();setupCanvas();setupNumpads();updateDates();if(!settings)showScreen('setupScreen');else if(settings.locked)showScreen('lockScreen');else showScreen('homeScreen')}
+function loadFromStorage(){let s=localStorage.getItem('secretDiary_settings'),sy=localStorage.getItem('secretDiary_symbols'),e=localStorage.getItem('secretDiary_entries');if(s)settings=JSON.parse(s);if(sy)symbols=JSON.parse(sy);if(e)entries=JSON.parse(e)}
+function saveToStorage(){if(settings)localStorage.setItem('secretDiary_settings',JSON.stringify(settings));localStorage.setItem('secretDiary_symbols',JSON.stringify(symbols));localStorage.setItem('secretDiary_entries',JSON.stringify(entries))}
+function showScreen(id){['lockScreen','setupScreen','homeScreen','diaryScreen','createScreen','symbolsScreen','settingsScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');let showNav=['homeScreen','diaryScreen','createScreen','symbolsScreen','settingsScreen'].includes(id);document.getElementById('bottomNav').classList.toggle('hidden',!showNav);if(id==='homeScreen')updateHome();if(id==='diaryScreen')updateDiaryScreen();if(id==='symbolsScreen')updateSymbolsScreen();if(id==='settingsScreen')updateSettingsScreen();if(id==='createScreen'){setupCanvas();clearCanvas();}}
+function setupNumpads(){['numpad','setupNumpad'].forEach(nid=>{let n=document.getElementById(nid);n.innerHTML='';[1,2,3,4,5,6,7,8,9,null,0,'del'].forEach(num=>{let btn=document.createElement('button');btn.className='num-btn'+(num===null?' empty':'')+(num==='del'?' delete':'');btn.textContent=num==='del'?'⌫':(num!==null?num:'');if(num!==null)btn.onclick=()=>nid==='numpad'?handlePinInput(num):handleSetupInput(num);n.appendChild(btn)})})}
+function handlePinInput(num){if(num==='del')enteredPin=enteredPin.slice(0,-1);else if(enteredPin.length<4){enteredPin+=num;if(enteredPin.length===4){if(settings&&enteredPin===settings.pin){settings.locked=false;saveToStorage();enteredPin='';showScreen('homeScreen')}else{showToast('Wrong PIN!',true);enteredPin=''}}}updatePinDots('pinDots',enteredPin)}
+function handleSetupInput(num){let cp=setupStep===1?setupPin:confirmPin;let np;if(num==='del')np=cp.slice(0,-1);else if(cp.length<4)np=cp+num;else return;if(setupStep===1)setupPin=np;else confirmPin=np;updatePinDots('setupPinDots',np);if(np.length===4){setTimeout(()=>{if(setupStep===1){setupStep=2;document.getElementById('setupSubtitle').textContent='Confirm your PIN';updatePinDots('setupPinDots','')}else{if(setupPin===confirmPin){setupStep=3;document.getElementById('setupNumpad').classList.add('hidden');document.getElementById('setupPinDots').classList.add('hidden');document.getElementById('setupSubtitle').textContent='Set up a security question';document.getElementById('securityQuestion').classList.remove('hidden')}else{showToast('PINs do not match!',true);confirmPin='';updatePinDots('setupPinDots','')}}},200)}}
+function updatePinDots(id,pin){document.querySelectorAll('#'+id+' .pin-dot').forEach((d,i)=>{d.textContent=i<pin.length?'●':'';d.classList.toggle('active',i===pin.length)})}
+document.getElementById('createDiaryBtn').onclick=function(){let a=document.getElementById('answerInput').value.trim();if(!a){showToast('Please answer the security question',true);return}settings={pin:setupPin,question:document.getElementById('questionSelect').value,answer:a,locked:false};saveToStorage();showScreen('homeScreen')};
+document.getElementById('forgotBtn').onclick=function(){if(!settings)return;let a=prompt(settings.question);if(a&&a.toLowerCase()===settings.answer.toLowerCase()){let np=prompt('Enter new 4-digit PIN:');if(np&&np.length===4){settings.pin=np;saveToStorage();showToast('PIN updated!')}else if(np){showToast('PIN must be 4 digits',true)}}else if(a)showToast('Wrong answer!',true)};
+function changePin(){if(!settings)return;let curr=prompt('Enter current PIN:');if(curr!==settings.pin){showToast('Wrong current PIN!',true);return}let np=prompt('Enter new 4-digit PIN:');if(np&&np.length===4){settings.pin=np;saveToStorage();showToast('PIN changed!')}else if(np)showToast('PIN must be 4 digits',true)}
+function updateDates(){let n=new Date();document.getElementById('currentDate').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});document.getElementById('diaryDate').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});document.getElementById('diaryTime').textContent=n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
+function updateHome(){document.getElementById('entryCount').textContent=entries.length;document.getElementById('symbolCount').textContent=symbols.length;document.getElementById('shortcutCount').textContent=symbols.filter(s=>s.type==='sentence').length;let c=document.getElementById('entriesContainer');if(entries.length===0){c.innerHTML='<div class="empty-state"><div class="empty-icon">📖</div><p class="empty-text">No entries yet. Start writing your story!</p><button class="empty-btn" onclick="showScreen(\'diaryScreen\')">Write First Entry</button></div>';return}c.innerHTML=entries.slice(0,5).map(e=>'<div class="entry-card" onclick="openEntry(\''+e.id+'\')"><div class="entry-header"><span class="entry-date">'+e.date+'</span><span class="entry-symbols">'+(e.symbolCount||0)+' symbols</span></div><p class="entry-text">'+e.text.substring(0,100)+(e.text.length>100?'...':'')+'</p></div>').join('')}
+function updateDiaryScreen(){document.getElementById('diaryInput').value='';convertedView=false;document.getElementById('viewToggle').classList.remove('on');document.getElementById('previewContainer').classList.add('hidden');updateSymbolCount()}
+function updateSymbolCount(){let t=document.getElementById('diaryInput').value.toLowerCase();document.getElementById('symbolsFound').textContent=symbols.filter(s=>t.includes(s.meaning.toLowerCase())).length+' symbols found'}
+document.getElementById('diaryInput').addEventListener('input',updateSymbolCount);
+function toggleView(){convertedView=!convertedView;document.getElementById('viewToggle').classList.toggle('on',convertedView);let p=document.getElementById('previewContainer');p.classList.toggle('hidden',!convertedView);if(convertedView){let t=document.getElementById('diaryInput').value;p.innerHTML=t.split(/\s+/).map(w=>{let cw=w.replace(/[^a-zA-Z]/g,''),s=symbols.find(x=>x.meaning.toLowerCase()===cw.toLowerCase());return s?'<img src="'+s.image+'" class="preview-symbol" alt="'+s.meaning+'">':'<span class="preview-word">'+w+' </span>'}).join('')}}
+function saveEntry(){let t=document.getElementById('diaryInput').value.trim();if(!t){showToast('Please write something',true);return}let sc=symbols.filter(s=>t.toLowerCase().includes(s.meaning.toLowerCase())).length;entries.unshift({id:Date.now().toString(),date:new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}),text:t,symbolCount:sc});symbols.forEach(s=>{if(t.toLowerCase().includes(s.meaning.toLowerCase()))s.usageCount=(s.usageCount||0)+1});saveToStorage();showToast('Entry saved! 📖');showScreen('homeScreen')}
+function openEntry(id){let e=entries.find(x=>x.id===id);if(!e)return;document.getElementById('modalDate').textContent=e.date;document.getElementById('modalText').textContent=e.text;document.getElementById('entryModal').classList.remove('hidden');document.getElementById('deleteEntryBtn').onclick=function(){if(confirm('Delete this entry?')){entries=entries.filter(x=>x.id!==id);saveToStorage();closeModal();updateHome();showToast('Entry deleted')}}}
+function closeModal(){document.getElementById('entryModal').classList.add('hidden')}
+
+// Canvas setup - FIXED
+function setupCanvas(){
+let canvas=document.getElementById('drawCanvas');
+if(!canvas)return;
+ctx=canvas.getContext('2d');
+// Set actual pixel dimensions
+let rect=canvas.getBoundingClientRect();
+canvas.width=rect.width*2;
+canvas.height=250*2;
+canvas.style.height='250px';
+ctx.scale(2,2);
+ctx.fillStyle='#ffffff';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.strokeStyle='#000000';
+ctx.lineWidth=4;
+ctx.lineCap='round';
+ctx.lineJoin='round';
+
+// Mouse events
+canvas.onmousedown=function(e){isDrawing=true;let rect=canvas.getBoundingClientRect();lastX=e.clientX-rect.left;lastY=e.clientY-rect.top};
+canvas.onmousemove=function(e){if(!isDrawing)return;let rect=canvas.getBoundingClientRect();let x=e.clientX-rect.left;let y=e.clientY-rect.top;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();lastX=x;lastY=y};
+canvas.onmouseup=function(){isDrawing=false};
+canvas.onmouseleave=function(){isDrawing=false};
+
+// Touch events - FIXED
+canvas.ontouchstart=function(e){e.preventDefault();isDrawing=true;let rect=canvas.getBoundingClientRect();let touch=e.touches[0];lastX=touch.clientX-rect.left;lastY=touch.clientY-rect.top};
+canvas.ontouchmove=function(e){if(!isDrawing)return;e.preventDefault();let rect=canvas.getBoundingClientRect();let touch=e.touches[0];let x=touch.clientX-rect.left;let y=touch.clientY-rect.top;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();lastX=x;lastY=y};
+canvas.ontouchend=function(){isDrawing=false};
+canvas.ontouchcancel=function(){isDrawing=false};
+}
+
+function setMode(mode){
+currentMode=mode;
+document.getElementById('drawBtn').classList.toggle('active',mode==='draw');
+document.getElementById('cameraBtn').classList.toggle('active',mode==='camera');
+if(mode==='camera'){
+document.getElementById('fileInput').click();
+}
+}
+
+function clearCanvas(){
+let canvas=document.getElementById('drawCanvas');
+if(!canvas||!ctx)return;
+ctx.fillStyle='#ffffff';
+ctx.fillRect(0,0,canvas.width/2,canvas.height/2);
+}
+
+// Photo upload with image processing to extract symbol
+document.getElementById('fileInput').addEventListener('change',function(e){
+let file=e.target.files[0];
+if(!file)return;
+
+showProcessing(true);
+
+let reader=new FileReader();
+reader.onload=function(ev){
+let img=new Image();
+img.onload=function(){
+let canvas=document.getElementById('drawCanvas');
+if(!canvas||!ctx)return;
+
+// Resize canvas to match image aspect ratio
+let maxWidth=canvas.parentElement.offsetWidth;
+let maxHeight=250;
+let ratio=Math.min(maxWidth/img.width,maxHeight/img.height);
+let w=img.width*ratio;
+let h=img.height*ratio;
+
+canvas.width=w*2;
+canvas.height=h*2;
+canvas.style.width=w+'px';
+canvas.style.height=h+'px';
+ctx.scale(2,2);
+
+// Draw image
+ctx.drawImage(img,0,0,w,h);
+
+// Get image data and process it
+let imageData=ctx.getImageData(0,0,w,h);
+let data=imageData.data;
+
+// Convert to grayscale and threshold to extract drawing
+// This removes the paper background and keeps only the drawing
+for(let i=0;i<data.length;i+=4){
+let r=data[i];
+let g=data[i+1];
+let b=data[i+2];
+// Calculate brightness
+let brightness=(r+g+b)/3;
+// If pixel is dark (drawing), keep it black
+// If pixel is light (paper background), make it transparent
+if(brightness>180){
+// White/light background - make transparent
+data[i]=255;
+data[i+1]=255;
+data[i+2]=255;
+}else{
+// Dark drawing - make black
+data[i]=0;
+data[i+1]=0;
+data[i+2]=0;
+}
+}
+
+ctx.putImageData(imageData,0,0);
+showProcessing(false);
+showToast('Symbol extracted! ✓');
+};
+img.src=ev.target.result;
+};
+reader.readAsDataURL(file);
+e.target.value='';
+});
+
+function saveSymbol(){
+let m=document.getElementById('meaningInput').value.trim();
+if(!m){
+showToast('Please enter a meaning',true);
+return;
+}
+let canvas=document.getElementById('drawCanvas');
+if(!canvas){
+showToast('Canvas not ready',true);
+return;
+}
+
+// Check if canvas has any content
+let imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
+let data=imageData.data;
+let hasContent=false;
+for(let i=0;i<data.length;i+=4){
+if(data[i]<250||data[i+1]<250||data[i+2]<250){
+hasContent=true;
+break;
+}
+}
+if(!hasContent){
+showToast('Please draw or capture a symbol first',true);
+return;
+}
+
+symbols.push({
+id:Date.now().toString(),
+image:canvas.toDataURL('image/png'),
+meaning:m,
+type:symbolType,
+usageCount:0
+});
+saveToStorage();
+document.getElementById('meaningInput').value='';
+clearCanvas();
+showToast('Symbol saved! ✨');
+showScreen('symbolsScreen');
+}
+
+function setSymbolType(t){
+symbolType=t;
+document.getElementById('wordBtn').classList.toggle('active',t==='word');
+document.getElementById('sentenceBtn').classList.toggle('active',t==='sentence');
+}
+
+function updateSymbolsScreen(){
+document.getElementById('wordCount').textContent=symbols.filter(s=>s.type==='word').length;
+document.getElementById('sentenceCount').textContent=symbols.filter(s=>s.type==='sentence').length;
+let g=document.getElementById('symbolsGrid');
+if(symbols.length===0){
+g.innerHTML='<div class="empty-state" style="grid-column:span 2"><div class="empty-icon">✨</div><p class="empty-text">No symbols yet. Create your first secret symbol!</p><button class="empty-btn" onclick="showScreen(\'createScreen\')">Create Symbol</button></div>';
+return;
+}
+g.innerHTML=symbols.map(s=>'<div class="symbol-card"><button class="delete-symbol" onclick="deleteSymbol(\''+s.id+'\')">✕</button><img src="'+s.image+'" class="symbol-img" alt="'+s.meaning+'"><div class="symbol-meaning">'+(s.meaning.length>20?s.meaning.substring(0,20)+'...':s.meaning)+'</div><div class="symbol-type '+s.type+'">'+s.type+'</div></div>').join('');
+}
+
+function deleteSymbol(id){
+if(confirm('Delete this symbol?')){
+symbols=symbols.filter(s=>s.id!==id);
+saveToStorage();
+updateSymbolsScreen();
+showToast('Symbol deleted');
+}
+}
+
+function updateSettingsScreen(){
+document.getElementById('settingsEntries').textContent=entries.length;
+document.getElementById('settingsSymbols').textContent=symbols.length;
+}
+
+function deleteAllData(){
+if(confirm('Delete ALL data? This cannot be undone!')){
+localStorage.clear();
+settings=null;symbols=[];entries=[];
+showToast('All data deleted');
+showScreen('setupScreen');
+}
+}
+
+function lockDiary(){
+if(settings){
+settings.locked=true;
+saveToStorage();
+enteredPin='';
+showScreen('lockScreen');
+}
+}
+
+// Initialize app
+init();
+</script>
+</body>
+</html>
